@@ -5,8 +5,7 @@
 .Rproj.user/
 
 # Input data and metadata
-DATA_INPUT/
-METADATA/
+
 
 # Generated analysis outputs
 DATA_INTERMEDIATE/
