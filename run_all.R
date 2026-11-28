@@ -1,14 +1,31 @@
-# Run all tested analysis scripts in order, starting with the original annual inputs.
+# Run the analysis from annual inputs. Reference comparisons are optional.
+# Set TOE_VALIDATE_REFERENCE=1 only when the original validation files are available.
 main <- function() {
   base <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
-  required <- c("CODE", "DATA_INPUT", "METADATA", "REFERENCE", "SCRIPT_ORDER.txt", "REFERENCE_MAP.csv", "FIGURE_MAP.csv")
-  if (!all(file.exists(required))) stop("Open the extracted ToE_INTEGRATED_v2 folder first.")
+  validate_reference <- identical(Sys.getenv("TOE_VALIDATE_REFERENCE", "0"), "1")
+  required <- c("CODE", "DATA_INPUT", "METADATA", "SCRIPT_ORDER.txt", "REFERENCE_MAP.csv", "FIGURE_MAP.csv",
+                "DATA_INPUT/flux_sites", "DATA_INPUT/site_metadata.csv",
+                "DATA_INPUT/fluxnet_shuttle_snapshot_clean_20260507.csv",
+                "DATA_INPUT/slp/era5_djf_slp_global_1989_2025.nc", "METADATA/site_coords.csv")
+  if (validate_reference) required <- c(required, "REFERENCE")
+  absent <- required[!file.exists(required)]
+  if (length(absent)) stop("Open the repository root. Missing: ", paste(absent, collapse=", "))
+  meta <- read.csv("DATA_INPUT/site_metadata.csv", stringsAsFactors=FALSE)
+  annual <- list.files("DATA_INPUT/flux_sites", pattern="[.]csv$")
+  expected <- paste0(meta$site_id, ".csv")
+  if (length(expected) != 171L || anyDuplicated(expected) || !setequal(annual, expected)) {
+    stop("Annual input files do not match the 171-site metadata inventory. Missing: ",
+         paste(setdiff(expected, annual), collapse=", "), "; unexpected: ",
+         paste(setdiff(annual, expected), collapse=", "))
+  }
+  cat("Reference validation:", if (validate_reference) "enabled" else "not requested", "\n")
   pkgs <- c("ncdf4", "glmnet", "zoo", "ggplot2", "maps", "cowplot", "patchwork", "scales", "dplyr", "tidyr", "tidyverse", "broom", "readr")
   missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]
   if (length(missing)) stop("Missing packages: ", paste(missing, collapse=", "))
   exe <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
   if (!file.exists(exe)) stop("Rscript not found.")
   scripts <- readLines("SCRIPT_ORDER.txt")
+  if (length(scripts) != 37L || anyDuplicated(scripts) || !all(file.exists(file.path("CODE", scripts)))) stop("Script inventory is incomplete.")
   refs <- read.csv("REFERENCE_MAP.csv", stringsAsFactors=FALSE)
   figs <- read.csv("FIGURE_MAP.csv", stringsAsFactors=FALSE)
   dir.create("RUNS", showWarnings=FALSE)
@@ -59,17 +76,26 @@ main <- function() {
     c("PASS","All cells match")
   }
   for (i in seq_len(nrow(refs))) {
-    z <- tryCatch(compare(refs$file[i],refs$mode[i]),error=function(e)c("ERROR",conditionMessage(e)))
+    z <- if (validate_reference) {
+      tryCatch(compare(refs$file[i],refs$mode[i]),error=function(e)c("ERROR",conditionMessage(e)))
+    } else {
+      b <- file.path(run, refs$file[i])
+      if (file.exists(b) && file.info(b)$size > 0) c("PRESENT", "Output exists; reference comparison not performed") else c("MISSING", "Output missing or empty")
+    }
     add("CSV",refs$file[i],z[1],z[2])
   }
   for (i in seq_len(nrow(figs))) {
     a <- file.path(base,figs$reference[i]);b <- file.path(run,figs$generated[i])
-    status <- if (!file.exists(b)||file.info(b)$size==0) "MISSING" else if (unname(tools::md5sum(a))==unname(tools::md5sum(b))) "PASS" else "REVIEW"
+    status <- if (!file.exists(b)||file.info(b)$size==0) "MISSING" else if (!validate_reference) "PRESENT" else if (!file.exists(a)) "ERROR" else if (unname(tools::md5sum(a))==unname(tools::md5sum(b))) "PASS" else "REVIEW"
     add("figure",figs$figure[i],status,figs$generated[i])
   }
   print(table(report$type,report$status))
   cat("Validation report:",file.path(run,"validation.csv"),"\n")
   if (any(report$status %in% c("FAIL","MISSING","ERROR"))) stop("Some checks failed. Keep the report and logs.")
-  cat("Numerical checks passed. REVIEW figures still need visual checking.\n")
+  if (validate_reference) {
+    cat("Numerical checks passed. REVIEW figures still need visual checking.\n")
+  } else {
+    cat("All scripts completed and expected outputs exist. Numerical reference comparisons were not performed.\n")
+  }
 }
 main()
