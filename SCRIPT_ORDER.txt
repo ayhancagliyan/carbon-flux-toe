@@ -1,0 +1,37 @@
+01_check_inputs.R
+02_calculate_adjusted_series.R
+03_calculate_toe.R
+04_filter_toe_results.R
+05_statistics_refresh_clean.R
+06_figure1_site_map.R
+07_figure2_delta_toe.R
+08_figure3_spatial_response_maps.R
+26_representative_case_study_NL_Loo_NEE.R
+15_ecosystem_continent_summary_REVISED.R
+16_no_signal_ecosystem_table.R
+27_moving_average_signal_noise_diagnostics.R
+28_supplementary_MA_mechanism.R
+29_figure5_moving_average_effects.R
+32_supplementary_figure_S1_MA_window_sensitivity.R
+34_noise_signal_decomposition.R
+36_adjustment_amplitude_diagnostics.R
+42_ Signal-noise quadrant analysis for Time of Emergence.R
+43_Ecosystem-specific components controlling Time of Emergence.R
+49_poster_significant_trend_summary.R
+51_MA_window_median_ToE.R
+52_plot_MA3to10_two_panel.R
+56_MA3to10_N_S_supplementary.R
+53_spatial_averaging_toe_FIXED.R
+55_spatial_subset_network_sensitivity.R
+19_threshold_sensitivity_refresh.R
+33_record_length_sensitivity_tables.R
+22_ridge_R2_CVR2_refresh.R
+23_compute_CVR2_refresh.R
+18_domain_sensitivity.R
+12_LOYO_analysis.R
+13_MC_uncertainty_analysis.R
+30_LOYO_predictor_analysis.R
+31_Figure6_robustness_summary.R
+57_main_table2_review.R
+58_synthetic_baseline_sensitivity.R
+59_synthetic_method_comparison.R
