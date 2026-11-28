@@ -1,0 +1,28 @@
+# R session files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Input data and metadata
+DATA_INPUT/
+METADATA/
+
+# Generated analysis outputs
+DATA_INTERMEDIATE/
+DATA_OUTPUT/
+FIGURES/
+TABLES/
+
+# Validation and test runs
+REFERENCE/
+RUNS/
+AUDIT/
+
+# Local system files
+.DS_Store
+Thumbs.db
+
+# Compressed archives
+*.zip
+*.rar
