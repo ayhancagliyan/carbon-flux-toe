@@ -1,53 +1,47 @@
 # Time of emergence of ecosystem carbon flux trends
 
-R analysis code for the manuscript **When Do Ecosystem Carbon Flux Trends Emerge? Evidence from Long-Term Eddy Covariance Observations** (Ayhan Cagliyan and Ankur Desai).
+This repository contains the R code and data for our manuscript:
 
-**Private working repository. Not a public release.** Data provenance, redistribution permissions, author approval and the final code license are pending.
+**When Do Ecosystem Carbon Flux Trends Emerge? Evidence from Long-Term Eddy Covariance Observations**
 
-## Analysis workflow
+Ayhan Cagliyan and Ankur Desai
 
-The analysis starts with annual eddy covariance carbon flux series and ERA5 sea-level pressure inputs. It estimates time of emergence (ToE) of net ecosystem exchange (NEE), gross primary productivity (GPP), and ecosystem respiration (RECO). The workflow includes dynamical adjustment, centered moving averages, statistical summaries, sensitivity analyses, and paper figures and tables.
+## Overview
 
-- `CODE/`: 37 analysis scripts and one shared ToE function.
-- `SCRIPT_ORDER.txt`: execution order (historical script numbering is retained).
-- `run_all.R`: tested integrated runner and validation routine.
-- `REFERENCE_MAP.csv`, `FIGURE_MAP.csv`: validation targets and figure mapping, not reference data.
-- `docs/`: test environment and methodological recovery notes.
+We study how long it takes to detect trends in ecosystem carbon fluxes (NEE, GPP and RECO). We use long-term eddy covariance data, dynamical adjustment and moving averages to study the time of emergence (ToE) of these trends.
+
+## Data sources
+
+- [FLUXNET Shuttle](https://fluxnet.org/download-data/)
+- [AmeriFlux](https://ameriflux.lbl.gov/data/)
+- [ERA5](https://doi.org/10.24381/cds.f17050d7)
+
+The data include annual carbon flux records from 171 screened sites and ERA5 sea-level pressure data. Site DOIs and PIDs are listed in [DATA_SOURCES.csv](DATA_INPUT/DATA_SOURCES.csv).
+
+## Repository structure
+
+- `CODE/`: R scripts for the analysis, figures and tables.
+- `DATA_INPUT/`: Input data and data sources.
+- `METADATA/`: Site coordinates.
+- `docs/`: R package versions and technical notes.
+- `run_all.R`: Main script to run the analysis.
 
 ## Running the analysis
 
-This code-only draft is **not runnable by itself**. The tested runner is unchanged and requires the matching `DATA_INPUT/`, `METADATA/` and `REFERENCE/` directories from the private integrated package. These directories are deliberately not distributed here while data permissions are under review. Reference files are used for validation only, not as analysis inputs.
+Download and extract the repository. Use R 4.5.1 and install the packages listed in [tested_R_environment.txt](docs/tested_R_environment.txt).
 
-The required input layout is:
-
-```text
-DATA_INPUT/flux_sites/           # 171 annual site CSV files
-DATA_INPUT/slp/era5_djf_slp_global_1989_2025.nc
-DATA_INPUT/site_metadata.csv
-DATA_INPUT/fluxnet_shuttle_snapshot_clean_20260507.csv
-METADATA/site_coords.csv
-REFERENCE/                       # matching private validation files
-```
-
-Once the authorized inputs and references are in place, use R 4.5.1 and the package versions in `docs/tested_R_environment.txt`. Open the repository root as the working directory in RStudio and run:
+Open the main repository folder as your working directory in RStudio and run:
 
 ```r
 source("run_all.R")
 ```
 
-The runner creates an isolated directory under `RUNS/`, executes each script in order, and saves logs, intermediate files, tables, figures and a validation report. No packages are installed automatically. The final data acquisition instructions and a public execution workflow without private reference files remain to be completed.
+The results are saved in the `RUNS/` folder. The original workflow has been tested. A final test of this repository is pending.
 
-## Validation status
+## Citation and license
 
-The author reported a successful integrated Windows/R test: 37/37 scripts completed, 243/243 CSV checks passed, and 9/9 target figures were generated (7 exact image matches and 2 requiring visual review; similar jitter differences had been reviewed in earlier tests). This validates the tested annual-input workflow against its reference files, not every methodological assumption or the complete upstream processing of original tower observations.
+If you use this code, please cite our manuscript and the original data sources.
 
-## Known methodological and reporting notes
+The FLUXNET and AmeriFlux data are shared under CC BY 4.0. See [DATA_README.md](DATA_INPUT/DATA_README.md) for data licenses and acknowledgments.
 
-- The 0/360-degree longitude wrapping issue and the effect of observation-index rather than calendar-year trend estimation with gaps have not been assessed in this release.
-- Table S4 was reconstructed from historical simulations. The historical-style reporting rule for equivalent baseline definitions is explicit; independent estimates are retained in diagnostic output. Table S6 uses the historical uncapped baseline. See `docs/synthetic_recovery.md`.
-- Main Table 2 is reconstructed using paired Wilcoxon tests without continuity correction. The first W statistic is 636.5 rather than 636 in the manuscript; manuscript correction is pending author approval.
-- Figure 6 uses verified numerical data with a reconstructed plotting layout. Exact visual reproduction of the original artwork is not claimed.
-
-## Data availability and license
-
-Dataset citations, access instructions and redistribution permissions are under review. No input data, reference results, manuscript, or generated figures are included in this code-only draft. The code license will be selected with the authors before public release.
+This repository is private for author review. The code license is not yet final.
