@@ -43,5 +43,3 @@ The results are saved in the `RUNS/` folder. The original workflow has been test
 If you use this code, please cite our manuscript and the original data sources.
 
 The FLUXNET and AmeriFlux data are shared under CC BY 4.0. See [DATA_README.md](DATA_INPUT/DATA_README.md) for data licenses and acknowledgments.
-
-This repository is private for author review. The code license is not yet final.
